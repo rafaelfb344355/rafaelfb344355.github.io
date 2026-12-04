@@ -27,5 +27,21 @@ self.addEventListener('notificationclick', (event) => {
   })());
 });
 
-// necessário para o Chrome considerar o app instalável
-self.addEventListener('fetch', () => {});
+// Comprovante compartilhado pelo app do banco (Android): guarda o arquivo e abre a tela de envio
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'POST' || url.origin !== self.location.origin || url.pathname !== '/share-receipt') return;
+  event.respondWith((async () => {
+    try {
+      const form = await event.request.formData();
+      const file = form.getAll('file').find((f) => f && typeof f === 'object');
+      if (file) {
+        const cache = await caches.open('volei-shared');
+        await cache.put('/shared-receipt', new Response(file, {
+          headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name || 'comprovante') },
+        }));
+      }
+    } catch (e) { /* segue para a tela mesmo assim */ }
+    return Response.redirect('/finance/send?shared=1', 303);
+  })());
+});
