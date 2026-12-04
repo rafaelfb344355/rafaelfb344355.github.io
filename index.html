@@ -21,11 +21,32 @@
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
       .boot { color: #B4BEC8; font: 16px system-ui, sans-serif; margin: auto; }
     </style>
+    <script>
+      // Se o app foi atualizado enquanto estava aberto, um pedaço antigo pode não existir mais: recarrega uma vez.
+      (function () {
+        function reloadOnce() {
+          try {
+            var k = 'volei-reload-at', last = Number(sessionStorage.getItem(k) || 0);
+            if (Date.now() - last < 60000) return;
+            sessionStorage.setItem(k, String(Date.now()));
+          } catch (e) {}
+          location.reload();
+        }
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t.tagName === 'SCRIPT' && /\/_expo\//.test(t.src || '')) reloadOnce();
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var m = String((e.reason && e.reason.message) || e.reason || '');
+          if (/Loading (module|chunk)|Failed to fetch dynamically|_expo\/static/i.test(m)) reloadOnce();
+        });
+      })();
+    </script>
   <meta name="theme-color" content="#0E1114">
 <link rel="icon" href="/favicon.ico"/></head>
   <body>
     <noscript>Ative o JavaScript para usar o Vôlei em Grupo.</noscript>
     <div id="root"><div class="boot">Carregando…</div></div>
-  <script src="/_expo/static/js/web/__expo-metro-runtime-bb21d83bfcba176144b133f9db5631d8.js" defer></script><script src="/_expo/static/js/web/__common-cec78f66b7f9059fbee79f2fc3921929.js" defer></script><script src="/_expo/static/js/web/entry-98895241ba48ba013cb4c0b885ac35be.js" defer></script>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-bb21d83bfcba176144b133f9db5631d8.js" defer></script><script src="/_expo/static/js/web/__common-cec78f66b7f9059fbee79f2fc3921929.js" defer></script><script src="/_expo/static/js/web/entry-7c6bb408833ac4ea16e6e49d8442dd58.js" defer></script>
 </body>
 </html>
